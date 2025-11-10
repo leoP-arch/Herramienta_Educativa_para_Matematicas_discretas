@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estructuras Discretas - App Web</title>
+    <style>
+        /* Estilos Generales y Tema Oscuro */
+        :root {
+            --bg-dark: #121212;
+            --bg-med: #1e293b;
+            --bg-light: #374151;
+            --text-light: #e0e0e0;
+            --text-dark: #121212;
+            --accent: #facc15;
+            --accent-hover: #eab308;
+            --border-color: #4b5563;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            padding: 1rem;
+        }
+
+        header {
+            background: #1f2937;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+            border-radius: 8px 8px 0 0;
+        }
+
+        /* Contenedor principal y vistas */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--bg-med);
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+            overflow: hidden;
+        }
+
+        /* Oculta todas las vistas por defecto */
+        .view {
+            display: none;
+            padding: 2rem;
+        }
+
+        /* Muestra la vista activa (el menú principal al inicio) */
+        #view-main {
+            display: block;
+        }
+
+        h2 {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Estilos de Botones */
+        button {
+            background: var(--bg-light);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-light);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+            font-size: 1rem;
+            margin: 0.25rem;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: var(--text-dark);
+        }
+
+        button.btn-back {
+            background: #6b7280;
+        }
+        button.btn-back:hover {
+            background: #4b5563;
+            color: var(--text-light);
+        }
+
+        /* Menú Principal */
+        #view-main nav {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #view-main nav button {
+            background: var(--accent);
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+        #view-main nav button:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        /* Área de Resultados */
+        .results {
+            background: #0f172a;
+            overflow-x: auto;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            font-family: 'Source Code Pro', Consolas, Monaco, monospace;
+            margin-top: 1.5rem;
+            white-space: pre-wrap; /* Mantiene el formato de los saltos de línea */
+            border: 1px solid var(--border-color);
+        }
+
+        /* Sección de Práctica */
+        #practice-section {
+            border-top: 2px solid var(--border-color);
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+        }
+        #practice-question {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        #practice-result {
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+        .correct { color: #34d399; }
+        .incorrect { color: #f87171; }
+
+        /* Tabla de Verdad */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            text-align: center;
+        }
+        th {
+            background: var(--bg-light);
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            Programa en C++ para Estructuras Discretas (Versión Web)
+        </header>
+
+        <section id="view-main" class="view">
+            <h2>Menú Principal</h2>
+            <nav>
+                <button onclick="showView('view-sets')">1. Operaciones con Conjuntos</button>
+                <button onclick="showView('view-conversions')">2. Conversión de Sistemas Numéricos</button>
+                <button onclick="showView('view-truth-tables')">3. Generador de Tablas de Verdad</button>
+                <button onclick="showView('view-venn')">4. Generador de Diagramas de Venn</button>
+            </nav>
+        </section>
+
+        <section id="view-sets" class="view">
+            <button class="btn-back" onclick="showView('view-main')">← Volver al Menú</button>
+            <h2>Operaciones con Conjuntos</h2>
+            <div class="form-group">
+                <label for="setA">Conjunto A (elementos separados por coma, ej: 1, 2, 3)</label>
+                <input type="text" id="setA" value="1, 2, 3, 4">
+            </div>
+            <div class="form-group">
+                <label for="setB">Conjunto B (elementos separados por coma, ej: 3, 4, 5, 6)</label>
+                <input type="text" id="setB" value="3, 4, 5, 6">
+            </div>
+            <button onclick="handleOperacionesConjuntos()">Calcular Operaciones</button>
+            <div id="sets-results" class="results"></div>
+        </section>
+
+        <section id="view-conversions" class="view">
+            <button class="btn-back" onclick="showView('view-main')">← Volver al Menú</button>
+            <h2>Conversión de Sistemas Numéricos</h2>
+            <div class="form-group">
+                <label for="conversion-type">Tipo de Conversión</label>
+                <select id="conversion-type">
+                    <option value="decToBin">1. Decimal a Binario</option>
+                    <option value="binToDec">2. Binario a Decimal</option>
+                    <option value="decToOct">3. Decimal a Octal</option>
+                    <option value="octToDec">4. Octal a Decimal</option>
+                    <option value="decToHex">5. Decimal a Hexadecimal</option>
+                    <option value="hexToDec">6. Hexadecimal a Decimal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="conversion-input">Valor a Convertir</label>
+                <input type="text" id="conversion-input" value="42">
+            </div>
+            <button onclick="handleConversion()">Convertir</button>
+            <div id="conversion-results" class="results"></div>
+
+            <div id="practice-section">
+                <h3>Práctica</h3>
+                <button onclick="startPractice()">Generar Ejercicio de Práctica</button>
+                <div id="practice-question"></div>
+                <div class="form-group" id="practice-input-group" style="display:none;">
+                    <label for="practice-answer">Tu Respuesta:</label>
+                    <input type="text" id="practice-answer">
+                    <button onclick="checkPractice()">Comprobar Respuesta</button>
+                </div>
+                <div id="practice-result"></div>
+            </div>
+        </section>
+
+        <section id="view-truth-tables" class="view">
+            <button class="btn-back" onclick="showView('view-main')">← Volver al Menú</button>
+            <h2>Generador de Tablas de Verdad</h2>
+            <div class="form-group">
+                <label for="logic-expression">Expresión Lógica (ej: A AND B, A OR B, A XOR B)</label>
+                <input type="text" id="logic-expression" value="A AND B">
+            </div>
+            <button onclick="handleTruthTable()">Generar Tabla</button>
+            <table id="truth-table-results">
+                </table>
+        </section>
+        
+        <section id="view-venn" class="view">
+            <button class="btn-back" onclick="showView('view-main')">← Volver al Menú</button>
+            <h2>Generador de Diagramas de Venn</h2>
+            <div class="form-group">
+                <label for="vennA">Conjunto A (elementos separados por coma, ej: 1, 2, 3)</label>
+                <input type="text" id="vennA" value="1, 2, 3, 4, 10">
+            </div>
+            <div class="form-group">
+                <label for="vennB">Conjunto B (elementos separados por coma, ej: 3, 4, 5, 6, 11)</label>
+                <input type="text" id="vennB" value="3, 4, 5, 6, 11">
+            </div>
+            <button onclick="handleVenn()">Calcular Componentes</button>
+            <div id="venn-results" class="results"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- Variables Globales (para la práctica) ---
+        let practiceCorrectAnswer = '';
+
+        // --- Navegación ---
+        function showView(viewId) {
+            // Oculta todas las vistas
+            document.querySelectorAll('.view').forEach(view => {
+                view.style.display = 'none';
+            });
+            // Muestra la vista solicitada
+            document.getElementById(viewId).style.display = 'block';
+        }
+
+        // --- Funciones de Ayuda ---
+
+        /**
+         * Parsea un string de input (ej: "1, 2, 3") a un Set de números
+         */
+        function parseSetInput(inputId) {
+            const input = document.getElementById(inputId).value;
+            if (input.trim() === '') {
+                return new Set();
+            }
+            const elements = input.split(',')
+                                .map(el => parseInt(el.trim()))
+                                .filter(num => !isNaN(num));
+            return new Set(elements);
+        }
+
+        /**
+         * Formatea un Set para mostrarlo (ej: "{ 1, 2, 3 }")
+         */
+        function formatSet(set) {
+            if (set.size === 0) {
+                return "{ }";
+            }
+            return "{ " + [...set].sort((a, b) => a - b).join(', ') + " }";
+        }
+
+        // --- 1. Lógica de Operaciones con Conjuntos ---
+        function handleOperacionesConjuntos() {
+            const setA = parseSetInput('setA');
+            const setB = parseSetInput('setB');
+            
+            // Universo definido como en el C++
+            const U = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+            // Unión (A U B)
+            const unionAB = new Set([...setA, ...setB]);
+            
+            // Intersección (A n B)
+            const interAB = new Set([...setA].filter(x => setB.has(x)));
+
+            // Diferencia (A - B)
+            const diffAB = new Set([...setA].filter(x => !setB.has(x)));
+
+            // Complemento de A (U - A)
+            const compA = new Set([...U].filter(x => !setA.has(x)));
+
+            // Mostrar resultados
+            const resultsDiv = document.getElementById('sets-results');
+            resultsDiv.innerHTML = `
+Conjunto A: ${formatSet(setA)}
+Conjunto B: ${formatSet(setB)}
+Universo U: ${formatSet(U)}
+----------------------------------
+Union (A U B): ${formatSet(unionAB)}
+Interseccion (A n B): ${formatSet(interAB)}
+Diferencia (A - B): ${formatSet(diffAB)}
+Complemento de A (U - A): ${formatSet(compA)}
+            `.trim();
+        }
+
+        // --- 2. Lógica de Conversiones Numéricas ---
+
+        function decimalToBinary(num) {
+            let temp = parseInt(num);
+            if (isNaN(temp)) return "Entrada inválida";
+            if (temp === 0) return "Conversion de 0 a binario:\nResultado: 0";
+            
+            let bin = "";
+            let steps = [`Conversion de ${temp} a binario:`];
+            while (temp > 0) {
+                let rem = temp % 2;
+                bin = rem + bin;
+                steps.push(`${temp} / 2 = ${Math.floor(temp / 2)} (residuo: ${rem})`);
+                temp = Math.floor(temp / 2);
+            }
+            steps.push(`Resultado: ${bin}`);
+            return { steps: steps.join('\n'), result: bin };
+        }
+
+        function binaryToDecimal(bin) {
+            if (!/^[01]+$/.test(bin)) return "Entrada inválida (solo 0 y 1)";
+            
+            let dec = 0;
+            let steps = [`Conversion de ${bin} a decimal:`];
+            for (let i = 0; i < bin.length; i++) {
+                let bit = parseInt(bin[bin.length - 1 - i]);
+                let term = bit * Math.pow(2, i);
+                dec += term;
+                steps.push(`Bit ${i}: ${bit} * 2^${i} = ${term}`);
+            }
+            steps.push(`Resultado: ${dec}`);
+            return { steps: steps.join('\n'), result: dec.toString() };
+        }
+
+        function decimalToOctal(num) {
+            let temp = parseInt(num);
+            if (isNaN(temp)) return "Entrada inválida";
+            if (temp === 0) return "Conversion de 0 a octal:\nResultado: 0";
+
+            let oct = "";
+            let steps = [`Conversion de ${temp} a octal:`];
+            while (temp > 0) {
+                let rem = temp % 8;
+                oct = rem + oct;
+                steps.push(`${temp} / 8 = ${Math.floor(temp / 8)} (residuo: ${rem})`);
+                temp = Math.floor(temp / 8);
+            }
+            steps.push(`Resultado: ${oct}`);
+            return { steps: steps.join('\n'), result: oct };
+        }
+
+        function octalToDecimal(oct) {
+            if (!/^[0-7]+$/.test(oct)) return "Entrada inválida (solo 0-7)";
+
+            let dec = 0;
+            let steps = [`Conversion de ${oct} a decimal:`];
+            for (let i = 0; i < oct.length; i++) {
+                let digit = parseInt(oct[oct.length - 1 - i]);
+                let term = digit * Math.pow(8, i);
+                dec += term;
+                steps.push(`Digito ${i}: ${digit} * 8^${i} = ${term}`);
+            }
+            steps.push(`Resultado: ${dec}`);
+            return { steps: steps.join('\n'), result: dec.toString() };
+        }
+
+        function decimalToHex(num) {
+            let temp = parseInt(num);
+            if (isNaN(temp)) return "Entrada inválida";
+            if (temp === 0) return "Conversion de 0 a hexadecimal:\nResultado: 0";
+            
+            const hexChars = "0123456789ABCDEF";
+            let hex = "";
+            let steps = [`Conversion de ${temp} a hexadecimal:`];
+            while (temp > 0) {
+                let rem = temp % 16;
+                let ch = hexChars[rem];
+                hex = ch + hex;
+                steps.push(`${temp} / 16 = ${Math.floor(temp / 16)} (residuo: ${rem} -> ${ch})`);
+                temp = Math.floor(temp / 16);
+            }
+            steps.push(`Resultado: ${hex}`);
+            return { steps: steps.join('\n'), result: hex };
+        }
+
+        function hexToDecimal(hex) {
+            hex = hex.toUpperCase();
+            if (!/^[0-9A-F]+$/.test(hex)) return "Entrada inválida (solo 0-9, A-F)";
+            
+            const hexChars = "0123456789ABCDEF";
+            let dec = 0;
+            let steps = [`Conversion de ${hex} a decimal:`];
+            for (let i = 0; i < hex.length; i++) {
+                let ch = hex[hex.length - 1 - i];
+                let val = hexChars.indexOf(ch);
+                let term = val * Math.pow(16, i);
+                dec += term;
+                steps.push(`Digito ${i}: ${ch} (${val}) * 16^${i} = ${term}`);
+            }
+            steps.push(`Resultado: ${dec}`);
+            return { steps: steps.join('\n'), result: dec.toString() };
+        }
+
+        function handleConversion() {
+            const type = document.getElementById('conversion-type').value;
+            const input = document.getElementById('conversion-input').value;
+            const resultsDiv = document.getElementById('conversion-results');
+            
+            let output = { steps: "Error: Tipo de conversión desconocido" };
+            switch (type) {
+                case 'decToBin': output = decimalToBinary(input); break;
+                case 'binToDec': output = binaryToDecimal(input); break;
+                case 'decToOct': output = decimalToOctal(input); break;
+                case 'octToDec': output = octalToDecimal(input); break;
+                case 'decToHex': output = decimalToHex(input); break;
+                case 'hexToDec': output = hexToDecimal(input); break;
+            }
+            resultsDiv.textContent = output.steps;
+        }
+
+        // Lógica de Práctica de Conversión
+        function startPractice() {
+            const tipo = Math.floor(Math.random() * 6) + 1; // 1 a 6
+            const num = Math.floor(Math.random() * 100) + 1; // 1 a 100
+            
+            let question = "";
+            
+            // Usamos las funciones de conversión para obtener la respuesta correcta
+            // pero solo guardamos el resultado, no los pasos.
+            if (tipo === 1) {
+                question = `Convierte ${num} a binario:`;
+                practiceCorrectAnswer = decimalToBinary(num).result;
+            } else if (tipo === 2) {
+                let bin = decimalToBinary(num).result;
+                question = `Convierte ${bin} a decimal:`;
+                practiceCorrectAnswer = binaryToDecimal(bin).result;
+            } else if (tipo === 3) {
+                question = `Convierte ${num} a octal:`;
+                practiceCorrectAnswer = decimalToOctal(num).result;
+            } else if (tipo === 4) {
+                let oct = decimalToOctal(num).result;
+                question = `Convierte ${oct} a decimal:`;
+                practiceCorrectAnswer = octalToDecimal(oct).result;
+            } else if (tipo === 5) {
+                question = `Convierte ${num} a hexadecimal:`;
+                practiceCorrectAnswer = decimalToHex(num).result;
+            } else {
+                let hex = decimalToHex(num).result;
+                question = `Convierte ${hex} a decimal:`;
+                practiceCorrectAnswer = hexToDecimal(hex).result;
+            }
+
+            document.getElementById('practice-question').textContent = question;
+            document.getElementById('practice-input-group').style.display = 'block';
+            document.getElementById('practice-answer').value = '';
+            document.getElementById('practice-result').textContent = '';
+        }
+
+        function checkPractice() {
+            const userAnswer = document.getElementById('practice-answer').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('practice-result');
+
+            if (userAnswer === practiceCorrectAnswer.toUpperCase()) {
+                resultDiv.textContent = "¡Correcto!";
+                resultDiv.className = 'correct';
+            } else {
+                resultDiv.textContent = `Incorrecto. La respuesta correcta es: ${practiceCorrectAnswer}`;
+                resultDiv.className = 'incorrect';
+            }
+        }
+
+
+        // --- 3. Lógica de Tablas de Verdad ---
+        function handleTruthTable() {
+            const expr = document.getElementById('logic-expression').value.toUpperCase();
+            const table = document.getElementById('truth-table-results');
+            
+            let op = 'AND'; // Operador por defecto
+            if (expr.includes('OR')) op = 'OR';
+            if (expr.includes('XOR')) op = 'XOR';
+            if (expr.includes('NAND')) op = 'NAND';
+            if (expr.includes('NOR')) op = 'NOR';
+            if (expr.includes('XNOR')) op = 'XNOR';
+            
+            let resultHeader = `A ${op} B`;
+            
+            // Casos de 1 variable
+            if (expr.startsWith('NOT A') || expr === '!A') { op = 'NOT A'; resultHeader = 'NOT A'; }
+            if (expr.startsWith('NOT B') || expr === '!B') { op = 'NOT B'; resultHeader = 'NOT B'; }
+
+            let aVals = [0, 0, 1, 1];
+            let bVals = [0, 1, 0, 1];
+            
+            // Limpiar tabla anterior
+            table.innerHTML = '';
+
+            // Encabezado
+            const thead = table.createTHead();
+            const headerRow = thead.insertRow();
+            headerRow.innerHTML = `<th>A</th><th>B</th><th>${resultHeader}</th>`;
+
+            // Cuerpo
+            const tbody = table.createTBody();
+            for (let i = 0; i < 4; i++) {
+                let a = aVals[i];
+                let b = bVals[i];
+                let result;
+
+                switch (op) {
+                    case 'AND':  result = a && b; break;
+                    case 'OR':   result = a || b; break;
+                    case 'XOR':  result = a ^ b; break;
+                    case 'NAND': result = !(a && b); break;
+                    case 'NOR':  result = !(a || b); break;
+                    case 'XNOR': result = !(a ^ b); break;
+                    case 'NOT A':result = !a; break;
+                    case 'NOT B':result = !b; break;
+                    default:     result = a && b;
+                }
+                
+                // Convertir booleano a 0 o 1
+                result = result ? 1 : 0;
+                
+                let row = tbody.insertRow();
+                row.innerHTML = `<td>${a}</td><td>${b}</td><td>${result}</td>`;
+            }
+        }
+
+        // --- 4. Lógica de Diagramas de Venn ---
+        function handleVenn() {
+            const setA = parseSetInput('vennA');
+            const setB = parseSetInput('vennB');
+
+            const interAB = new Set([...setA].filter(x => setB.has(x)));
+            const onlyA = new Set([...setA].filter(x => !setB.has(x)));
+            const onlyB = new Set([...setB].filter(x => !setA.has(x)));
+
+            const resultsDiv = document.getElementById('venn-results');
+            resultsDiv.innerHTML = `
+Operaciones realizadas para diagrama de Venn:
+----------------------------------
+Conjunto A: ${formatSet(setA)}
+Conjunto B: ${formatSet(setB)}
+Interseccion (A n B): ${formatSet(interAB)}
+Solo en A (A - B): ${formatSet(onlyA)}
+Solo en B (B - A): ${formatSet(onlyB)}
+
+Respuestas contestadas:
+----------------------------------
+- Elementos en A pero no en B: ${onlyA.size} elementos
+- Elementos en B pero no en A: ${onlyB.size} elementos
+- Elementos en ambos (Intersección): ${interAB.size} elementos
+            `.trim();
+        }
+
+    </script>
+
+</body>
+</html>
